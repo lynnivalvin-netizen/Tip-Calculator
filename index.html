@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Tip Calculator</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: Arial, sans-serif;
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 20px;
+}
+
+.container {
+background: white;
+padding: 40px;
+border-radius: 20px;
+box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+max-width: 400px;
+width: 100%;
+text-align: center;
+}
+
+h1 {
+color: #333;
+margin-bottom: 30px;
+font-size: 2rem;
+}
+
+.input-group {
+margin-bottom: 25px;
+text-align: left;
+}
+
+label {
+display: block;
+margin-bottom: 8px;
+color: #555;
+font-weight: bold;
+}
+
+input {
+width: 100%;
+padding: 15px;
+border: 2px solid #e1e1e1;
+border-radius: 10px;
+font-size: 18px;
+text-align: center;
+}
+
+input:focus {
+outline: none;
+border-color: #667eea;
+}
+
+.tip-buttons {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 10px;
+margin: 20px 0;
+}
+
+.tip-btn {
+padding: 15px;
+border: 2px solid #e1e1e1;
+background: white;
+border-radius: 10px;
+cursor: pointer;
+font-size: 16px;
+transition: all 0.3s ease;
+}
+
+.tip-btn:hover, .tip-btn.active {
+background: #667eea;
+color: white;
+border-color: #667eea;
+}
+
+.result {
+background: #f8f9fa;
+padding: 25px;
+border-radius: 15px;
+margin: 25px 0;
+}
+
+.result h3 {
+color: #333;
+margin-bottom: 15px;
+}
+
+.amount {
+font-size: 2.5rem;
+font-weight: bold;
+color: #667eea;
+margin: 10px 0;
+}
+
+.split-result {
+display: none;
+margin-top: 15px;
+}
+
+.ad-banner {
+background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+color: white;
+padding: 15px;
+border-radius: 10px;
+margin: 20px 0;
+font-size: 14px;
+}
+
+.upgrade-btn {
+background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+color: white;
+border: none;
+padding: 12px 25px;
+border-radius: 20px;
+cursor: pointer;
+margin: 10px 5px;
+transition: transform 0.2s ease;
+}
+
+.upgrade-btn:hover {
+transform: translateY(-2px);
+}
+
+@media (max-width: 480px) {
+.container {
+padding: 30px 20px;
+}
+
+h1 {
+font-size: 1.5rem;
+}
+
+.amount {
+font-size: 2rem;
+}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>💰 Smart Tip Calculator</h1>
+
+<div class="input-group">
+<label for="billAmount">Bill Amount ($)</label>
+<input type="number" id="billAmount" placeholder="0.00" step="0.01">
+</div>
+
+<div class="input-group">
+<label>Select Tip Percentage</label>
+<div class="tip-buttons">
+<button class="tip-btn" onclick="selectTip(15)">15%</button>
+<button class="tip-btn active" onclick="selectTip(18)">18%</button>
+<button class="tip-btn" onclick="selectTip(20)">20%</button>
+<button class="tip-btn" onclick="selectTip(22)">22%</button>
+<button class="tip-btn" onclick="selectTip(25)">25%</button>
+<input type="number" class="tip-btn" id="customTip" placeholder="Custom%" style="border: 2px dashed #ccc;" onchange="selectTip(this.value)">
+</div>
+</div>
+
+<div class="input-group">
+<label for="splitCount">Split Between People</label>
+<input type="number" id="splitCount" value="1" min="1" max="20">
+</div>
+
+<div class="result">
+<h3>💡 Results</h3>
+<div>Tip Amount: <span class="amount" id="tipAmount">$0.00</span></div>
+<div>Total Bill: <span class="amount" id="totalAmount">$0.00</span></div>
+<div class="split-result" id="splitResult">
+<div>Per Person: <span class="amount" id="perPersonAmount">$0.00</span></div>
+</div>
+</div>
+
+<!-- Ad Banner (Revenue Stream 1) -->
+<div class="ad-banner">
+📱 <strong>Download our Restaurant Finder app!</strong><br>
+Find great places to eat near you
+</div>
+
+<!-- Premium Features (Revenue Stream 2) -->
+<div style="border: 2px dashed #f093fb; padding: 20px; border-radius: 15px; margin: 20px 0;">
+<h4 style="color: #f093fb; margin-bottom: 10px;">🌟 Upgrade to Premium</h4>
+<p style="font-size: 14px; color: #666; margin-bottom: 15px;">
+• Save calculation history<br>
+• No ads<br>
+• Tax calculator<br>
+• Receipt scanner
+</p>
+<button class="upgrade-btn" onclick="showUpgrade()">Upgrade for $2.99</button>
+<button class="upgrade-btn" onclick="showUpgrade()">Try Free for 7 days</button>
+</div>
+
+<div style="font-size: 12px; color: #888; margin-top: 20px;">
+Used by 50,000+ people daily
+</div>
+</div>
+
+<script>
+let currentTip = 18;
+let calculations = 0;
+
+function selectTip(percentage) {
+currentTip = parseFloat(percentage);
+
+// Update active button
+document.querySelectorAll('.tip-btn').forEach(btn => {
+btn.classList.remove('active');
+});
+
+if (percentage <= 25) {
+event.target.classList.add('active');
+}
+
+calculateTip();
+}
+
+function calculateTip() {
+const billAmount = parseFloat(document.getElementById('billAmount').value) || 0;
+const splitCount = parseInt(document.getElementById('splitCount').value) || 1;
+
+const tipAmount = billAmount * (currentTip / 100);
+const totalAmount = billAmount + tipAmount;
+const perPersonAmount = totalAmount / splitCount;
+
+document.getElementById('tipAmount').textContent = `$${tipAmount.toFixed(2)}`;
+document.getElementById('totalAmount').textContent = `$${totalAmount.toFixed(2)}`;
+document.getElementById('perPersonAmount').textContent = `$${perPersonAmount.toFixed(2)}`;
+
+// Show split result if more than 1 person
+const splitResult = document.getElementById('splitResult');
+if (splitCount > 1) {
+splitResult.style.display = 'block';
+} else {
+splitResult.style.display = 'none';
+}
+
+calculations++;
+
+// Show upgrade prompt after 5 calculations
+if (calculations === 5) {
+setTimeout(() => {
+alert('🌟 You\'ve used the calculator 5 times! Upgrade to Premium for unlimited calculations and no ads.');
+}, 1000);
+}
+}
+
+function showUpgrade() {
+alert('🎉 Upgrade successful!\n\nIn a real app, this would:\n• Process payment via Stripe/PayPal\n• Remove ads\n• Unlock premium features\n• Generate recurring revenue!');
+}
+
+// Auto-calculate when inputs change
+document.getElementById('billAmount').addEventListener('input', calculateTip);
+document.getElementById('splitCount').addEventListener('input', calculateTip);
+
+// Initialize
+calculateTip();
+
+// Simulate ad revenue tracking
+setInterval(() => {
+// In real app, this would track ad impressions and clicks
+console.log('Ad impression tracked - earning $0.01');
+}, 10000);
+</script>
+</body>
+</html>
